@@ -30,7 +30,7 @@
     sha256: string; applied: boolean;
   };
 
-  const locale = $derived($uiLanguage ?? (typeof navigator === 'undefined' ? 'fr' : navigator.language));
+  const locale = $derived($uiLanguage ?? (typeof navigator === 'undefined' ? 'en' : navigator.language));
   const t = $derived(translationCopy(locale));
   const interfaceCode = $derived(locale.trim().replace('_', '-').split('-')[0].toLowerCase());
   const base = '/apibo/languages/translations';
@@ -560,7 +560,7 @@
                     {:else}
                       <span class="translation-text">{entry.value || '—'}</span>
                     {/if}
-                    {#if entry.fallback_value && (entry.missing_translation || language !== 'fr')}
+                    {#if entry.fallback_value && (entry.missing_translation || language !== 'en')}
                       <small>{t.fallback}: {entry.fallback_value}</small>
                     {/if}
                   </td>

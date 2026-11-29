@@ -31,14 +31,14 @@ describe('Languages BO', () => {
     expect(translationCopy('fr').editingIn).toBe('Éditer en');
     expect(translationCopy('fr').validate).toBe('Valider');
     expect(translationCopy('en').validate).toBe('Confirm');
-    expect(translationCopy('es').title).toBe('Traductions');
+    expect(translationCopy('es').title).toBe('Translations');
   });
   it('filters, sorts and localizes', () => {
     expect(filterLanguages(rows, 'FR', 'name', 'asc', 'fr').map(x => x.iso_code)).toEqual(['fr']);
     expect(filterLanguages(rows, '', 'name', 'asc', 'fr').map(x => x.iso_code)).toEqual(['de','en','fr']);
     expect(languageCopy('fr-FR').primaryProtected).toContain('principale');
     expect(languageCopy('en-US').primary).toBe('Primary');
-    expect(languageCopy('es-ES').primary).toBe('Principale');
+    expect(languageCopy('es-ES').primary).toBe('Primary');
   });
 });
 
