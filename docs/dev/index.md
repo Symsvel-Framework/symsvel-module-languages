@@ -290,3 +290,9 @@ La validation d’une traduction en ligne, l’application d’un import CSV et 
 ## English dictionary fallback (2026-11-29)
 
 The requested language wins, then English, independently of the immutable site primary language. Missing/blank English values have no further automatic fallback. The full export follows the same order and omits keys with neither value; the generated customization-only export remains strictly per requested language and never materializes fallback values. No translation row is changed, no new language is activated, no account locale is rewritten and no schema migration is required. Existing French-only project keys remain stored and visible when French is selected; provide English values to make them available as English fallback. Statistics continue to count only explicit nonblank values. The integration test covers English fallback while the primary language is French, missing English values, explicit German overrides and preserved French values. Historical French-fallback notes above describe the former behavior.
+
+## Diagnostics techniques du Setup / Setup technical diagnostics
+
+FR : la commande interne `symsvel:languages:bootstrap:stdin` émet ses messages techniques en anglais, conformément à ADR 0012. Les codes de retour, le format JSON sur stdin, la langue principale choisie et les traductions de l'interface restent inchangés.
+
+EN: the internal `symsvel:languages:bootstrap:stdin` command emits English technical diagnostics in accordance with ADR 0012. Exit codes, the JSON stdin contract, the selected primary language and interface translations are unchanged.

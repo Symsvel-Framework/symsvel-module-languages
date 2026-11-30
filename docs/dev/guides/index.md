@@ -34,3 +34,9 @@ GET /apiopen/languages et GET /api/languages exposent les langues disponibles ; 
 ## Actions de validation des traductions (26/11/2026)
 
 La validation d’une traduction en ligne, l’application d’un import CSV et la confirmation de création d’une clé utilisent `Button variant="success"` du BO. L’ouverture de l’éditeur reste primaire, les aperçus, annulations et exports restent secondaires, et les suppressions restent `danger`. Aucun changement de traitement, de permission ni de stockage.
+
+## Diagnostics techniques du Setup / Setup technical diagnostics
+
+FR : la commande interne `symsvel:languages:bootstrap:stdin` émet ses messages techniques en anglais, conformément à ADR 0012. Les codes de retour, le format JSON sur stdin, la langue principale choisie et les traductions de l'interface restent inchangés.
+
+EN: the internal `symsvel:languages:bootstrap:stdin` command emits English technical diagnostics in accordance with ADR 0012. Exit codes, the JSON stdin contract, the selected primary language and interface translations are unchanged.
