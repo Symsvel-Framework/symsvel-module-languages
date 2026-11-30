@@ -23,7 +23,7 @@ final readonly class TranslationCatalog
 
     /**
      * Full key inventory, including entries missing in the selected locale.
-     * The BO can display the French/site fallback without silently saving it.
+     * The BO can display the English fallback without silently saving it.
      *
      * @return list<array{scope:string,translation_key:string,description:?string,language:string,value:string,fallback_value:string,missing_translation:bool}>
      */
@@ -45,8 +45,8 @@ final readonly class TranslationCatalog
         }
         $texts = $this->db->fetchAllAssociative(
             'SELECT translation_key, language, text_value FROM symsvel_translations '
-            .'WHERE scope = ? AND language IN (?, ?, ?)',
-            [$scope, $language, 'fr', $primary],
+            .'WHERE scope = ? AND language IN (?, ?)',
+            [$scope, $language, 'en'],
         );
         $byKey = [];
         foreach ($texts as $text) {
@@ -57,8 +57,7 @@ final readonly class TranslationCatalog
             $name = (string) $key['translation_key'];
             $values = $byKey[$name] ?? [];
             $translated = (string) ($values[$language] ?? '');
-            $fallback = (string) ($values['fr'] ?? '');
-            if (trim($fallback) === '') $fallback = (string) ($values[$primary] ?? '');
+            $fallback = (string) ($values['en'] ?? '');
             $entries[] = [
                 'scope' => $scope,
                 'translation_key' => $name,
@@ -273,12 +272,12 @@ final readonly class TranslationCatalog
         }
 
         // Fallback is resolved key by key in the generated static artifact.
-        // Prefer French when available, then the configured site primary,
-        // finally the requested language. The requested language always wins.
+        // Use English, then the requested language. The requested language wins.
+        // The site primary language is independent of dictionary fallback.
         $values = [];
         // Build-time generated files must only override explicit admin/CSV
         // customizations, not freeze defaults or fallback from module sources.
-        foreach (array_unique($overridesOnly ? [$language] : [$primary, 'fr', $language]) as $code) {
+        foreach (array_unique($overridesOnly ? [$language] : ['en', $language]) as $code) {
             $rows = $this->db->fetchAllAssociative(
                 'SELECT translation_key, text_value, customized FROM symsvel_translations WHERE scope = ? AND language = ? '
                 .'ORDER BY translation_key',

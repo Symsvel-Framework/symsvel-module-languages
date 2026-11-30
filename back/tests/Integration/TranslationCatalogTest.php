@@ -93,15 +93,16 @@ final class TranslationCatalogTest extends TestCase
             self::assertSame(['bo', 'app'], $stats['modules'][1]['scopes']);
             self::assertSame([], $stats['modules'][2]['scopes']);
             self::assertTrue($translations->entries('bo', 'en')[1]['missing_translation']);
-            self::assertSame('Accueil', $translations->entries('bo', 'en')[1]['fallback_value']);
+            self::assertSame('', $translations->entries('bo', 'en')[1]['fallback_value']);
+            self::assertSame('Sign in', $translations->entries('bo', 'fr')[0]['fallback_value']);
             self::assertCount(2, $translations->entries('bo', 'fr'));
             $export = $translations->export('bo', 'en');
             self::assertSame('translations.bo.en.ts', $export['filename']);
-            self::assertSame(2, $export['entries']);
+            self::assertSame(1, $export['entries']);
             self::assertStringContainsString('"auth": {', $export['content']);
             self::assertStringContainsString('"signIn": "Sign in"', $export['content']);
-            self::assertStringContainsString('"navigation": {', $export['content']);
-            self::assertStringContainsString('"home": "Accueil"', $export['content']);
+            self::assertStringNotContainsString('"navigation": {', $export['content']);
+            self::assertStringContainsString('"home": "Accueil"', $translations->export('bo', 'fr')['content']);
             self::assertStringNotContainsString('Espace client', $export['content']);
             self::assertSame($export['content'], $translations->export('bo', 'en')['content']);
 
@@ -111,11 +112,37 @@ final class TranslationCatalogTest extends TestCase
             self::assertCount(2, $translations->entries('bo', 'en'));
             self::assertSame('', $translations->entries('bo', 'en')[0]['value']);
             self::assertTrue($translations->entries('bo', 'en')[0]['missing_translation']);
-            self::assertStringContainsString('Connexion', $translations->export('bo', 'en')['content']);
+            self::assertStringNotContainsString('Connexion', $translations->export('bo', 'en')['content']);
+            self::assertStringContainsString('Connexion', $translations->export('bo', 'fr')['content']);
 
             $languages->update('en', false, false);
             $this->expectException(\DomainException::class);
             $translations->export('bo', 'en');
+        } finally {
+            $db->close();
+        }
+    }
+
+    public function testEnglishFallbackIsIndependentOfSitePrimaryAndDoesNotFillMissingValues(): void
+    {
+        [$translations, $languages, $db] = $this->catalog();
+        try {
+            $languages->update('de', false, true);
+            $translations->save('bo', 'fr', 'auth.signIn', 'Connexion');
+            $translations->save('bo', 'en', 'auth.signIn', 'Sign in');
+            $translations->save('bo', 'fr', 'auth.frenchOnly', 'Texte français');
+            $translations->save('bo', 'de', 'auth.signIn', '');
+            $entries = $translations->entries('bo', 'de');
+            self::assertSame('', $entries[0]['fallback_value']);
+            self::assertSame('Sign in', $entries[1]['fallback_value']);
+            self::assertTrue($entries[1]['missing_translation']);
+            self::assertSame('', $entries[1]['value']);
+            self::assertStringContainsString('Sign in', $translations->export('bo', 'de')['content']);
+            self::assertStringNotContainsString('Texte français', $translations->export('bo', 'de')['content']);
+            self::assertSame(0, $translations->export('bo', 'de', true)['entries']);
+            $translations->save('bo', 'de', 'auth.signIn', 'Anmelden');
+            self::assertStringContainsString('Anmelden', $translations->export('bo', 'de')['content']);
+            self::assertStringContainsString('Connexion', $translations->export('bo', 'fr')['content']);
         } finally {
             $db->close();
         }
@@ -322,9 +349,10 @@ final class TranslationCatalogTest extends TestCase
             self::assertStringNotContainsString('Module default', $published['content']);
             self::assertStringNotContainsString('Personnalisé en français', $published['content']);
             $complete = $translations->export('bo', 'en');
-            self::assertSame(3, $complete['entries']);
+            self::assertSame(2, $complete['entries']);
             self::assertStringContainsString('Module default', $complete['content']);
-            self::assertStringContainsString('Personnalisé en français', $complete['content']);
+            self::assertStringNotContainsString('Personnalisé en français', $complete['content']);
+            self::assertStringContainsString('Personnalisé en français', $translations->export('bo', 'fr')['content']);
         } finally {
             $db->close();
         }

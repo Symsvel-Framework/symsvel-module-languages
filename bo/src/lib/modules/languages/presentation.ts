@@ -34,7 +34,7 @@ const copy = {
 };
 export type LanguageCopy = (typeof copy)['fr'];
 export function languageCopy(locale: string | null): LanguageCopy {
-  const base = locale?.toLowerCase().split('-')[0] === 'en' ? copy.en : copy.fr;
+  const base = locale?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? copy.fr : copy.en;
   return Object.fromEntries(Object.entries(base).map(([key, value]) => [
     key, generatedTranslation(locale, `bo.languages.${key}`) ?? value
   ])) as LanguageCopy;
@@ -71,7 +71,7 @@ export function filterLanguages(
   return [...rows]
     .filter((row) => `${row.name} ${row.iso_code}`.toLocaleLowerCase().includes(needle))
     .sort((a, b) =>
-      a[field].localeCompare(b[field], locale || 'fr', { sensitivity: 'base' }) *
+      a[field].localeCompare(b[field], locale || 'en', { sensitivity: 'base' }) *
         (order === 'asc' ? 1 : -1)
     );
 }
@@ -146,7 +146,7 @@ const translationLabels = {
 };
 export type TranslationCopy = (typeof translationLabels)['fr'];
 export function translationCopy(locale: string | null): TranslationCopy {
-  const base = locale?.toLowerCase().split('-')[0] === 'en' ? translationLabels.en : translationLabels.fr;
+  const base = locale?.trim().toLowerCase().replace(/_/g, '-').split('-')[0] === 'fr' ? translationLabels.fr : translationLabels.en;
   return Object.fromEntries(Object.entries(base).map(([key, value]) => [
     key, generatedTranslation(locale, `bo.languages.editor.${key}`) ?? value
   ])) as TranslationCopy;
