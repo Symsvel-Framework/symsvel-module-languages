@@ -31,11 +31,11 @@ final class BootstrapLanguageCommand extends Command
                 || !is_string($data['language'])) return Command::FAILURE;
             $this->catalog->initializePrimary($data['language']);
         } catch (\JsonException|\InvalidArgumentException|\DomainException $exception) {
-            $output->writeln('<error>Langue principale invalide ou déjà initialisée.</error>');
+            $output->writeln('<error>Invalid or already initialized primary language.</error>');
             return Command::FAILURE;
         }
 
-        $output->writeln('Langue principale configurée.');
+        $output->writeln('Primary language configured.');
         return Command::SUCCESS;
     }
 }
