@@ -193,6 +193,15 @@ final class LanguageCatalogTest extends TestCase
         self::assertSame('fr-fr', $resolver->resolve($fallback));
     }
 
+    public function testFourLetterTranslationCodeIsAcceptedWithoutChangingUiLocale(): void
+    {
+        $resolver = new LanguageLocaleResolver();
+        $request = Request::create('/apibo/languages?ui_lang=fr&translation_lang=abcd');
+        self::assertSame('abcd', $resolver->resolve($request));
+        $invalid = Request::create('/apibo/languages?ui_lang=fr&translation_lang=abcde');
+        self::assertSame('fr', $resolver->resolve($invalid));
+    }
+
     public function testPrimaryDefinitionIsReadOnly(): void
     {
         $definitions = iterator_to_array((new LanguagesSettingDefinitionProvider())->definitions());
