@@ -130,3 +130,10 @@ Voir `symsvel-bo/docs/dev/bo-components.md`. Tests CI et CT XT nécessaires.
 ## Actions de validation des traductions (26/11/2026)
 
 La validation d’une traduction en ligne, l’application d’un import CSV et la confirmation de création d’une clé utilisent `Button variant="success"` du BO. L’ouverture de l’éditeur reste primaire, les aperçus, annulations et exports restent secondaires, et les suppressions restent `danger`. Aucun changement de traitement, de permission ni de stockage.
+
+
+### Bandeau commun / Shared language banner (08/12/2026)
+
+FR : le bandeau commun indique séparément la langue d'interface et la langue éditée. Choisir une langue active ou en préouverture ne change pas la langue d'interface. La dernière langue de traduction disponible est conservée pendant la navigation dans le BO, sinon la langue principale est proposée. Le sélecteur reste verrouillé pendant une édition, une création de clé ou une opération en cours.
+
+EN: the shared banner displays the interface and translation languages separately. Selecting an active or pre-opening language never changes the interface language. The last available translation language is retained during BO navigation; otherwise the primary language is selected. The selector is locked during edits, key creation and pending operations.
