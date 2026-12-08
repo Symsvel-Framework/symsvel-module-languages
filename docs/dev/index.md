@@ -296,3 +296,10 @@ The requested language wins, then English, independently of the immutable site p
 FR : la commande interne `symsvel:languages:bootstrap:stdin` émet ses messages techniques en anglais, conformément à ADR 0012. Les codes de retour, le format JSON sur stdin, la langue principale choisie et les traductions de l'interface restent inchangés.
 
 EN: the internal `symsvel:languages:bootstrap:stdin` command emits English technical diagnostics in accordance with ADR 0012. Exit codes, the JSON stdin contract, the selected primary language and interface translations are unchanged.
+
+
+## Bandeau de langues natif / Native language context (08/12/2026)
+
+FR : l'écran `/languages/translations` utilise désormais `AdminLanguageBar.svelte` fourni par BO. Le module reste propriétaire des langues disponibles et des données éditées. Il synchronise le store natif `translationLanguage` avant les requêtes de traduction, conserve la sélection précédente si elle est encore disponible, sinon choisit la langue principale puis la première langue disponible. Le store `uiLanguage` n'est jamais modifié. Le choix est verrouillé pendant les éditions, la création de clé et les opérations en cours. Les réponses périmées ne doivent pas restaurer l'ancien contexte. Les textes partagés sont sous `bo.system.languageBar.*`, fallback EN ; les anciennes clés Languages restent compatibles.
+
+EN: the translation editor consumes the native BO AdminLanguageBar. Languages owns the available catalogue and edited data; it sets the existing translationLanguage store before translation requests. Keep the previous available language, otherwise use the primary language and then the first available language. UI language is unchanged. Lock selection during edits, key creation and pending operations; stale responses must not restore the previous context. Shared labels live in bo.system.languageBar.* with EN fallback; legacy module keys remain compatible. The assembled BO browser test verifies the page and the API locale contract. Local CT remains required.
