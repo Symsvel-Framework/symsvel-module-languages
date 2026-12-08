@@ -10,10 +10,10 @@
   import Pagination from '../../../../../components/Pagination.svelte';
   import { paginationState, type PageSize } from '../../../../../components/pagination';
   import Dropdown from '../../../../../components/Dropdown.svelte';
-  import { languageFlag } from '../../../../../components/dropdown';
+  import AdminLanguageBar from '../../../../../components/AdminLanguageBar.svelte';
   import { ApiError } from '../../../../../api/client';
   import { boApi } from '../../../../../api/session';
-  import { uiLanguage } from '../../../../../api/locales';
+  import { setTranslationLanguage, translationLanguage, uiLanguage } from '../../../../../api/locales';
   import { filterTranslationEntries, languageCopy, translationCopy, type BoLanguage } from '../../../presentation';
 
   type Translation = {
@@ -32,14 +32,9 @@
 
   const locale = $derived($uiLanguage ?? (typeof navigator === 'undefined' ? 'en' : navigator.language));
   const t = $derived(translationCopy(locale));
-  const interfaceCode = $derived(locale.trim().replace('_', '-').split('-')[0].toLowerCase());
   const base = '/apibo/languages/translations';
 
   let languages = $state<BoLanguage[]>([]);
-  const languageOptions = $derived(languages.map((row) => ({
-    value: row.iso_code, label: row.name,
-    code: row.iso_code.toUpperCase(), icon: languageFlag(row.iso_code)
-  })));
   let scope = $state<'bo' | 'app' | 'front'>('bo');
   let exportScope = $state<'bo' | 'app' | 'front'>('bo');
   let language = $state('');
@@ -68,6 +63,7 @@
   let canDeleteKeys = $state(false);
   let moduleLoadId = 0;
   let entryLoadId = 0;
+  let disposed = false;
   let csvCanExport = $state(false);
   let csvCanImport = $state(false);
   let canPublish = $state(false);
@@ -131,7 +127,11 @@
   }
 
   function chooseLanguage(code: string): void {
+    if (busy || savingRow || editingKey || editorOpen || code === language || !languages.some((row) => row.iso_code === code)) return;
     language = code;
+    setTranslationLanguage(code);
+    progress = null;
+    ++entryLoadId;
     selectedModule = '';
     page = 1;
     entries = [];
@@ -144,9 +144,13 @@
     error = '';
     try {
       const result = await boApi<{ data: BoLanguage[] }>('/apibo/languages/available');
+      if (disposed) return;
       languages = result.data;
-      language = result.data.find((row) => row.primary)?.iso_code ?? result.data[0]?.iso_code ?? '';
+      language = languages.find((row) => row.iso_code === $translationLanguage)?.iso_code
+        ?? languages.find((row) => row.primary)?.iso_code ?? languages[0]?.iso_code ?? '';
+      setTranslationLanguage(language || null);
       if (language) await loadModules();
+      if (disposed) return;
       const caps = await boApi<{ data: { can_export: boolean; can_import: boolean; can_publish: boolean; can_delete_keys?: boolean } }>(`${base}/csv-capabilities`);
       csvCanExport = caps.data.can_export;
       csvCanImport = caps.data.can_import;
@@ -398,7 +402,10 @@
     }
   }
 
-  onMount(() => { void loadLanguages(); });
+  onMount(() => {
+    void loadLanguages();
+    return () => { disposed = true; ++moduleLoadId; ++entryLoadId; };
+  });
 </script>
 
 <svelte:head><title>{t.title} | {$brandName} BO</title></svelte:head>
@@ -411,28 +418,8 @@
   {#if error}<Alert kind="error">{error}</Alert>{/if}
   {#if success}<Alert kind="success">{success}</Alert>{/if}
 
-  <section class="language-bar" aria-label={t.language}>
-    <div class="language-bar__rows">
-      <div class="language-bar__row">
-        <span class="language-bar__label">{t.interfaceLanguage}</span>
-        <span class="language-bar__value">
-          <span aria-hidden="true">{languageFlag(interfaceCode)}</span>
-          <strong>{interfaceCode.toUpperCase()}</strong>
-        </span>
-      </div>
-      <div class="language-bar__row">
-        <span class="language-bar__label">{t.editingIn}</span>
-        <span class="language-bar__value">
-          <span aria-hidden="true">{language ? languageFlag(language) : '🌐'}</span>
-          <strong>{language ? language.toUpperCase() : '—'}</strong>
-        </span>
-      </div>
-    </div>
-    <div class="language-bar__switcher">
-      <Dropdown value={language} options={languageOptions} label={t.language}
-        onChange={chooseLanguage} disabled={busy || !!savingRow || !!editingKey} />
-    </div>
-  </section>
+  <AdminLanguageBar value={language} {languages} onChange={chooseLanguage}
+    disabled={busy || !!savingRow || !!editingKey || editorOpen} />
 
   <section class="panel transfer-block">
     <h2>{t.importExport}</h2>
@@ -615,24 +602,6 @@
 
 <style>
   .page { width: 100%; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; }
-  /* HP AdminLanguageBar / LanguageContextBanner: exact layout proportions,
-     using SymSvel Design System colors for both themes. */
-  .language-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 18px;
-    flex-wrap: wrap; padding: 14px 18px;
-    border: 1px solid var(--bo-border, #d4e0e6); border-radius: 18px;
-    background: var(--bo-surface, #fff); color: var(--bo-text, #182b36);
-    box-shadow: var(--bo-shadow, 0 10px 28px rgba(0, 0, 0, 0.14));
-  }
-  .language-bar__rows { flex: 1 1 420px; min-width: 280px; display: grid; gap: 10px; }
-  .language-bar__row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .language-bar__label {
-    min-width: 180px; font-size: 13px; font-weight: 800;
-    color: var(--bo-muted, #667085); text-transform: uppercase; letter-spacing: 0.05em;
-  }
-  .language-bar__value { display: inline-flex; align-items: center; gap: 8px; color: var(--bo-text, #182b36); }
-  .language-bar__value strong { font-size: 15px; }
-  .language-bar__switcher { width: 260px; min-width: min(100%, 260px); }
   .transfer-scope { width: 145px; }
   .module-scope { width: 140px; }
 
@@ -701,10 +670,6 @@
   .modal-columns { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
   .modal-actions { justify-content: flex-end; border-top: 1px solid var(--bo-border, #d4e0e6); padding-top: 16px; }
   @media (max-width: 780px) {
-    .language-bar { align-items: stretch; }
-    .language-bar__rows { min-width: 0; flex-basis: 100%; }
-    .language-bar__label { min-width: 0; width: 170px; }
-    .language-bar__switcher { width: 100%; }
     .panel { padding: 14px; }
     .module-heading { align-items: flex-start; }
     .modal-columns { grid-template-columns: 1fr; }
