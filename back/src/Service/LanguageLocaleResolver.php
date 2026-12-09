@@ -24,6 +24,6 @@ final class LanguageLocaleResolver
 
     private function valid(string $language): bool
     {
-        return preg_match('/^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})*$/iD', $language) === 1;
+        return preg_match('/^[a-z]{2,4}(?:[-_][a-z0-9]{2,8})*$/iD', $language) === 1;
     }
 }
