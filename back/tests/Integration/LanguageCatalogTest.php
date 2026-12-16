@@ -14,6 +14,11 @@ use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use SymSvel\Module\Languages\Service\LanguageCatalog;
+use SymSvel\Module\Languages\Service\LanguageWriteParticipant;
+use SymSvel\Module\Languages\Controller\BoLanguagesController;
+use SymSvel\Module\Acls\Access\BoAccessGate;
+use SymSvel\Module\Acls\Access\BoAccessDecision;
+use SymSvel\Module\Settings\Service\CommittedWriteIncomplete;
 use SymSvel\Module\Languages\Service\LanguageLocaleResolver;
 use SymSvel\Module\Languages\Service\LanguagesSettingDefinitionProvider;
 use SymSvel\Module\Settings\Entity\Setting;
@@ -26,7 +31,7 @@ use SymSvel\Module\Settings\Service\SettingSecretCipher;
 final class LanguageCatalogTest extends TestCase
 {
     /** @return array{LanguageCatalog, SettingManager, Connection} */
-    private function services(): array
+    private function services(iterable $participants=[]): array
     {
         if (!extension_loaded('pdo_sqlite')) self::markTestSkipped('pdo_sqlite required.');
         $config = ORMSetup::createAttributeMetadataConfiguration(
@@ -60,7 +65,76 @@ final class LanguageCatalogTest extends TestCase
         $registry->registerOwned(new LanguagesSettingDefinitionProvider(), 'languages', new SettingKeyQualifier());
         $settings = new SettingManager($registry, new SettingRepository($doctrineRegistry), $em,
             new SettingSecretCipher('test-secret'));
-        return [new LanguageCatalog($connection, $settings), $settings, $connection];
+        return [new LanguageCatalog($connection, $settings,$participants), $settings, $connection];
+    }
+
+    public function testVisibilityParticipantOwnsRuntimeWriteAndPublicReadsPersistedSettings(): void
+    {
+        $participant=new class implements LanguageWriteParticipant {
+            public int $calls=0;
+            public bool $fail=false;
+            public function write(Connection $connection,callable $write): array
+            {
+                ++$this->calls;
+                return $connection->transactional(function () use ($write): array {
+                    $result=$write();
+                    if ($this->fail) throw new \DomainException('test.rollback');
+                    return $result;
+                });
+            }
+        };
+        [$catalog,$settings,$db]=$this->services([$participant]);
+        try {
+            $catalog->initializePrimary('fr');
+            self::assertSame(0,$participant->calls);
+            $catalog->update('en',true,false);
+            self::assertSame(1,$participant->calls);
+            $settings->set('languages.multilingual','1');
+            self::assertSame(['fr'],array_column($catalog->publicLanguages(),'iso_code'));
+            $settings->flush();
+            self::assertSame(['en','fr'],array_column($catalog->publicLanguages(),'iso_code'));
+            $participant->fail=true;
+            try {
+                $catalog->update('en',false,false);
+                self::fail('Visibility edit must roll back with participant.');
+            } catch (\DomainException $error) {
+                self::assertSame('test.rollback',$error->getMessage());
+            }
+            self::assertSame(['en','fr'],array_column($catalog->publicLanguages(),'iso_code'));
+            self::assertSame(2,$participant->calls);
+        } finally {
+            $db->close();
+        }
+    }
+
+    public function testReportsCommittedLanguageChangeWithoutReplayingOrLeakingCause(): void
+    {
+        $participant=new class implements LanguageWriteParticipant {
+            public int $calls=0;
+            public function write(Connection $connection,callable $write): array
+            {
+                ++$this->calls;
+                $connection->transactional($write);
+                throw new CommittedWriteIncomplete(new \RuntimeException('private storage path'));
+            }
+        };
+        [$catalog,$settings,$db]=$this->services([$participant]);
+        try {
+            $catalog->initializePrimary('fr');
+            $settings->set('languages.multilingual','1');
+            $settings->flush();
+            $gate=$this->createStub(BoAccessGate::class);
+            $gate->method('check')->willReturn(new BoAccessDecision(200,1,'ROLE_DEV'));
+            $controller=new BoLanguagesController($gate,$catalog,new LanguageLocaleResolver());
+            $request=Request::create('/apibo/languages/en','PATCH',[],[],[],
+                ['CONTENT_TYPE'=>'application/json'],'{"active":true,"pre_open":false}');
+            $response=$controller->update($request,'en');
+            self::assertSame(503,$response->getStatusCode());
+            self::assertSame(['error'=>['code'=>CommittedWriteIncomplete::CODE]],json_decode((string)$response->getContent(),true,8,JSON_THROW_ON_ERROR));
+            self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+            self::assertContains('en',array_column($catalog->publicLanguages(),'iso_code'));
+            self::assertSame(1,$participant->calls);
+        } finally {$db->close();}
     }
 
     public function testInitialCatalogIsInactiveAndSetupChoosesExactlyOnePrimary(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SymSvel\Module\Languages;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use SymSvel\Module\Languages\Command\BootstrapLanguageCommand;
@@ -32,6 +33,8 @@ final class LanguagesBundle extends AbstractBundle
         foreach ([LanguageCatalog::class, LanguageLocaleResolver::class, TranslationCatalog::class, TranslationCsvTransfer::class, TranslationSourceSynchronizer::class] as $service) {
             $builder->register($service, $service)->setAutowired(true);
         }
+        $builder->getDefinition(LanguageCatalog::class)
+            ->setArgument('$writeParticipants',new TaggedIteratorArgument('symsvel.languages.write_participant'));
         foreach ([BoLanguagesController::class, BoTranslationsController::class, PublicLanguagesController::class, SetupLanguagesController::class] as $controller) {
             $builder->register($controller, $controller)->setAutowired(true)
                 ->addTag('controller.service_arguments');
