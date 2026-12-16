@@ -56,6 +56,7 @@
 
   function explain(cause: unknown): string {
     if (cause instanceof ApiError) {
+      if (cause.code === 'committed_write_incomplete') return t.committedWriteIncomplete;
       if (cause.status === 401) {
         void goto(resolve('/login'), { replaceState: true });
         return t.session;
@@ -96,6 +97,10 @@
       languages = languages.map((item) => item.iso_code === language.iso_code ? { ...item, ...next } : item);
       notice = t.saved;
     } catch (cause) {
+      if (cause instanceof ApiError && cause.code === 'committed_write_incomplete') {
+        await load();
+        window.dispatchEvent(new Event('symsvel:navigation-changed'));
+      }
       error = explain(cause);
     } finally {
       saving = '';

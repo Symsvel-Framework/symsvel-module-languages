@@ -15,6 +15,10 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use SymSvel\Module\Languages\Service\LanguageCatalog;
 use SymSvel\Module\Languages\Service\LanguageWriteParticipant;
+use SymSvel\Module\Languages\Controller\BoLanguagesController;
+use SymSvel\Module\Acls\Access\BoAccessGate;
+use SymSvel\Module\Acls\Access\BoAccessDecision;
+use SymSvel\Module\Settings\Service\CommittedWriteIncomplete;
 use SymSvel\Module\Languages\Service\LanguageLocaleResolver;
 use SymSvel\Module\Languages\Service\LanguagesSettingDefinitionProvider;
 use SymSvel\Module\Settings\Entity\Setting;
@@ -101,6 +105,36 @@ final class LanguageCatalogTest extends TestCase
         } finally {
             $db->close();
         }
+    }
+
+    public function testReportsCommittedLanguageChangeWithoutReplayingOrLeakingCause(): void
+    {
+        $participant=new class implements LanguageWriteParticipant {
+            public int $calls=0;
+            public function write(Connection $connection,callable $write): array
+            {
+                ++$this->calls;
+                $connection->transactional($write);
+                throw new CommittedWriteIncomplete(new \RuntimeException('private storage path'));
+            }
+        };
+        [$catalog,$settings,$db]=$this->services([$participant]);
+        try {
+            $catalog->initializePrimary('fr');
+            $settings->set('languages.multilingual','1');
+            $settings->flush();
+            $gate=$this->createStub(BoAccessGate::class);
+            $gate->method('check')->willReturn(new BoAccessDecision(200,1,'ROLE_DEV'));
+            $controller=new BoLanguagesController($gate,$catalog,new LanguageLocaleResolver());
+            $request=Request::create('/apibo/languages/en','PATCH',[],[],[],
+                ['CONTENT_TYPE'=>'application/json'],'{"active":true,"pre_open":false}');
+            $response=$controller->update($request,'en');
+            self::assertSame(503,$response->getStatusCode());
+            self::assertSame(['error'=>['code'=>CommittedWriteIncomplete::CODE]],json_decode((string)$response->getContent(),true,8,JSON_THROW_ON_ERROR));
+            self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+            self::assertContains('en',array_column($catalog->publicLanguages(),'iso_code'));
+            self::assertSame(1,$participant->calls);
+        } finally {$db->close();}
     }
 
     public function testInitialCatalogIsInactiveAndSetupChoosesExactlyOnePrimary(): void

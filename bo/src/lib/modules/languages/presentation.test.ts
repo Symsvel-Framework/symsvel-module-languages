@@ -89,5 +89,7 @@ describe('module dictionary contract', () => {
     expect(Object.keys(dictionariesFr.editor).sort()).toEqual(Object.keys(dictionariesEn.editor).sort());
     expect(dictionariesFr.translations).toBe('Traductions');
     expect(dictionariesEn.translations).toBe('Translations');
+    expect(languageCopy('fr').committedWriteIncomplete).toContain('enregistré');
+    expect(languageCopy('es').committedWriteIncomplete).toBe(dictionariesEn.committedWriteIncomplete);
   });
 });

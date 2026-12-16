@@ -16,6 +16,7 @@ export default {
   "forbidden": "Action denied by ACL.",
   "session": "Session expired. Please sign in.",
   "invalid": "Invalid status.",
+  "committedWriteIncomplete": "Status saved, but an associated operation is incomplete. Check recovery before retrying.",
   "primaryProtected": "The primary language cannot be disabled.",
   "failure": "Cannot load or update languages.",
   "editor": {
