@@ -315,3 +315,6 @@ EN: LanguageCatalog::update may be wrapped by one LanguageWriteParticipant regis
 FR : si le participant synchrone signale CommittedWriteIncomplete après un commit confirmé, le BO reçoit HTTP 503 / committed_write_incomplete, recharge les statuts et affiche un avertissement FR/EN de récupération sans rejouer la mutation. Ce cas est distinct du refus de désactivation de la langue principale et ne divulgue pas la cause technique. Le test vérifie l'éligibilité publique effectivement enregistrée malgré le 503.
 
 EN: if a synchronous participant reports CommittedWriteIncomplete after a confirmed commit, BO receives HTTP 503 / committed_write_incomplete, reloads status and shows a FR/EN recovery warning without replaying the mutation. This differs from refusal to disable the primary language and discloses no technical cause. The test verifies persisted public eligibility despite 503.
+
+FR — Intégration de développement après Settings #11. Composer suit désormais la branche dev de Settings (dev-dev). Pour une version stable, utiliser la contrainte de version publiée correspondante.
+EN — Development integration after Settings #11. Composer now tracks the Settings dev branch (dev-dev). For a stable build use the corresponding published version constraint.

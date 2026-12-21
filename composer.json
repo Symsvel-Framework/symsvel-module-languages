@@ -9,7 +9,7 @@
         "symfony/console": "^8.1",
         "symfony/framework-bundle": "^8.1",
         "symfony/intl": "^8.1",
-        "symsvel-framework/module-settings": "dev-feat/module-managed-settings#982c4d41e69631435c72f54674bbed278652b6ec as 1.0.x-dev",
+        "symsvel-framework/module-settings": "dev-dev",
         "symsvel-framework/module-acls": "^1.0"
     },
     "autoload": {
