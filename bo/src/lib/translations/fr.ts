@@ -16,6 +16,7 @@ export default {
   "forbidden": "Action interdite par les ACL.",
   "session": "Session expirée. Reconnectez-vous.",
   "invalid": "Statut invalide.",
+  "committedWriteIncomplete": "Statut enregistré, mais une opération associée reste inachevée. Vérifiez la récupération avant de recommencer.",
   "primaryProtected": "La langue principale ne peut pas être désactivée.",
   "failure": "Impossible de charger ou modifier les langues.",
   "editor": {

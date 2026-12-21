@@ -14,6 +14,8 @@ final readonly class LanguageCatalog
     public function __construct(
         private Connection $db,
         private SettingManager $settings,
+        /** @var iterable<LanguageWriteParticipant> */
+        private iterable $writeParticipants = [],
     ) {
     }
 
@@ -65,15 +67,18 @@ final readonly class LanguageCatalog
     /** @return list<array{iso_code:string,name:string,active:bool,pre_open:bool,primary:bool}> */
     public function publicLanguages(string $locale = ''): array
     {
-        $multilingual = $this->settings->get('languages.multilingual') === '1';
-        return array_values(array_filter($this->localizedRows($locale),
+        // Public eligibility must use persisted values, including writes
+        // inside the current transaction, not staged ORM identity-map state.
+        $values=$this->settings->currentValues(['languages.primary_language','languages.multilingual']);
+        $multilingual = $values['languages.multilingual'] === '1';
+        return array_values(array_filter($this->localizedRows($locale,$values),
             static fn (array $row): bool => $row['active'] && ($multilingual || $row['primary'])));
     }
 
     /** @return list<array{iso_code:string,name:string,active:bool,pre_open:bool,primary:bool}> */
-    private function localizedRows(string $locale): array
+    private function localizedRows(string $locale,?array $visibilitySettings=null): array
     {
-        $primary = $this->settings->get('languages.primary_language');
+        $primary = $visibilitySettings===null ? $this->settings->get('languages.primary_language') : $visibilitySettings['languages.primary_language'];
         $language = strtolower(explode('-', str_replace('_', '-', trim($locale)))[0]);
         $rows = $this->db->fetchAllAssociative(
             'SELECT iso_code, name, active, pre_open FROM symsvel_languages ORDER BY iso_code',
@@ -113,7 +118,25 @@ final readonly class LanguageCatalog
     /** @return array{iso_code:string,active:bool,pre_open:bool} */
     public function update(string $code, bool $active, bool $preOpen): array
     {
-        $primary = $this->settings->get('languages.primary_language');
+        $participant=null;
+        foreach ($this->writeParticipants as $candidate) {
+            if ($participant!==null) throw new \LogicException('languages.write.conflicting_participants');
+            $participant=$candidate;
+        }
+        if ($participant===null) return $this->writeVisibility($code,$active,$preOpen);
+        $called=false;
+        $result=$participant->write($this->db,function () use ($code,$active,$preOpen,&$called): array {
+            if ($called) throw new \LogicException('languages.write.replayed');
+            $called=true;
+            return $this->writeVisibility($code,$active,$preOpen);
+        });
+        if (!$called) throw new \LogicException('languages.write.not_executed');
+        return $result;
+    }
+
+    private function writeVisibility(string $code,bool $active,bool $preOpen): array
+    {
+        $primary = $this->settings->currentValues(['languages.primary_language'])['languages.primary_language'];
         if ($code === $primary && !$active) {
             throw new \DomainException('The primary language cannot be disabled.');
         }
