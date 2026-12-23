@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use SymSvel\Module\Acls\Access\BoAccessGate;
 use SymSvel\Module\Languages\Service\LanguageCatalog;
+use SymSvel\Module\Settings\Service\CommittedWriteIncomplete;
 use SymSvel\Module\Languages\Service\LanguageLocaleResolver;
 
 /** The module owns its API; security is delegated to the shared BO gate. */
@@ -70,6 +71,8 @@ final readonly class BoLanguagesController
             || !is_bool($data['active']) || !is_bool($data['pre_open'])) return self::fail(400);
         try {
             return self::reply(['data' => $this->languages->update($code, $data['active'], $data['pre_open'])]);
+        } catch (CommittedWriteIncomplete) {
+            return self::reply(['error'=>['code'=>CommittedWriteIncomplete::CODE]],503);
         } catch (\InvalidArgumentException) {
             return self::fail(404);
         } catch (\DomainException) {

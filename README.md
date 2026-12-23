@@ -76,3 +76,9 @@ SymSvel vous est utile et vous souhaitez me remercier ? **Offrez-moi une bière 
 ## Promotion stable (24/11/2026)
 
 Les contraintes Composer de publication sont stables (`^1.0`), sans modifier le canal `dev`. Publier après les dépendances, leur indexation et les CI vertes. CT stable distinct.
+
+## Stable compatibility / Compatibilité stable
+
+EN: v1.2.0 requires the following stable SymSvel packages: `module-settings ^1.1`. Development installations keep the dedicated dev channel.
+
+FR : v1.2.0 requiert les paquets SymSvel stables suivants : `module-settings ^1.1`. Les installations de développement conservent leur canal dev dédié.

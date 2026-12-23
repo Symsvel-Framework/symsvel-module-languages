@@ -16,6 +16,7 @@ const copy = {
     yes: 'Oui', no: 'Non', refresh: 'Actualiser', saved: 'Statut enregistré.',
     none: 'Aucune langue trouvée.', search: 'Rechercher une langue',
     searchHint: 'Nom ou code ISO…', forbidden: 'Action interdite par les ACL.',
+    committedWriteIncomplete: 'Statut enregistré, mais une opération associée reste inachevée. Vérifiez la récupération avant de recommencer.',
     session: 'Session expirée. Reconnectez-vous.', invalid: 'Statut invalide.',
     primaryProtected: 'La langue principale ne peut pas être désactivée.',
     failure: 'Impossible de charger ou modifier les langues.'
@@ -27,6 +28,7 @@ const copy = {
     yes: 'Yes', no: 'No', refresh: 'Refresh', saved: 'Status saved.',
     none: 'No languages found.', search: 'Search languages',
     searchHint: 'Name or ISO code…', forbidden: 'Action denied by ACL.',
+    committedWriteIncomplete: 'Status saved, but an associated operation is incomplete. Check recovery before retrying.',
     session: 'Session expired. Please sign in.', invalid: 'Invalid status.',
     primaryProtected: 'The primary language cannot be disabled.',
     failure: 'Cannot load or update languages.'
