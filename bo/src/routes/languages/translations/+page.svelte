@@ -410,9 +410,9 @@
 
 <svelte:head><title>{t.title} | {$brandName} BO</title></svelte:head>
 
-<div class="page bo-stack bo-u-gap-5">
+<div class="page bo-page bo-page-wide bo-stack bo-u-gap-5">
   <header class="page-heading bo-cluster bo-u-between bo-u-gap-4">
-    <div><h1>{t.title}</h1><p class="hint">{t.intro}</p></div>
+    <div class="bo-page-heading"><h1 class="bo-page-title">{t.title}</h1><p class="bo-page-description">{t.intro}</p></div>
     <Button type="button" variant="secondary" onclick={() => goto(resolve('/languages'))}>{languageCopy(locale).title}</Button>
   </header>
   {#if error}<Alert kind="error">{error}</Alert>{/if}
@@ -422,7 +422,7 @@
     disabled={busy || !!savingRow || !!editingKey || editorOpen} />
 
   <section class="panel transfer-block bo-panel">
-    <h2>{t.importExport}</h2>
+    <h2 class="bo-section-title bo-u-mb-3">{t.importExport}</h2>
     <div class="actions bo-cluster bo-u-gap-3">
       <label class="bo-label">{t.scope}
         <div class="transfer-scope">
@@ -467,7 +467,7 @@
 
   {#if !selectedModule}
     <section class="panel bo-panel">
-      <h2>{t.chooseModule}</h2>
+      <h2 class="bo-section-title bo-u-mb-3">{t.chooseModule}</h2>
       {#if progress}
         <p class="hint">{progress.translated} / {progress.total} {t.translatedCount}
           {#if progress.percent !== null} ({progress.percent}%){/if}
@@ -491,7 +491,7 @@
       <div class="module-heading bo-cluster bo-u-between bo-u-gap-4">
         <div>
           <Button type="button" variant="secondary" onclick={() => { selectedModule = ''; entries = []; editingKey = ''; }} disabled={!!editingKey || !!savingRow || busy}>{t.backModules}</Button>
-          <h2>{selectedModule === 'system' ? t.system : selectedModule}</h2>
+          <h2 class="bo-section-title">{selectedModule === 'system' ? t.system : selectedModule}</h2>
           <p class="hint">{entries.length} {t.entries} · {missing} {t.missing}</p>
         </div>
         <div class="actions bo-cluster bo-u-gap-3">
@@ -601,12 +601,9 @@
 </div>
 
 <style>
-  .page { width: 100%; max-width: 1400px; margin: 0 auto; }
   .transfer-scope { width: 145px; }
   .module-scope { width: 140px; }
 
-  .page-heading h1 { margin: 0 0 var(--bo-space-1-5); font-size: clamp(1.5rem, 3vw, 2rem); }
-  h2 { margin: 0 0 var(--bo-space-3); font-size: 1.2rem; }
   .module-heading h2 { margin: var(--bo-space-3) 0 var(--bo-space-1); }
   .hint { color: var(--bo-muted); margin: var(--bo-space-1-5) 0 var(--bo-space-3); }
   label { display: grid; gap: var(--bo-space-1-5); }

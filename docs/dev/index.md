@@ -330,3 +330,9 @@ EN: Both BO screens share native panels, spacing and composition classes. The mo
 FR : L’édition des traductions utilise `bo-form`, `bo-label` et `bo-control` ; le fichier CSV, la case de filtrage et les dimensions du tableau restent spécifiques. Les styles génériques sont fournis par le BO `dev`. Aucun changement des API, de la logique métier ni des dictionnaires FR/EN.
 
 EN: Translation editing uses `bo-form`, `bo-label` and `bo-control`; the CSV file control, filter checkbox and table dimensions remain specific. The generic styles are supplied by the BO `dev` host. APIs, business logic and FR/EN dictionaries are unchanged.
+
+## Design System BO — hiérarchie des pages / page hierarchy (29/12/2026)
+
+FR : Les pages BO utilisent `bo-page`, `bo-page-heading`, `bo-page-title` et `bo-page-description` du BO natif. L’édition des traductions utilise la variante large ; la liste des langues utilise la largeur standard. Mettre à jour le BO `dev` avant la synchronisation du module. Aucun changement de chaînes FR/EN, d’API ou d’ACL. CT visuel clair/sombre et responsive requis.
+
+EN: BO pages use native BO `bo-page`, `bo-page-heading`, `bo-page-title` and `bo-page-description`. Translation editing uses the wide variant; the language list uses the standard width. Update the BO `dev` host before synchronizing the module. No FR/EN copy, API or ACL changes. Light/dark and responsive visual crash tests are required.
