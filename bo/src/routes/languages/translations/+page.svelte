@@ -410,8 +410,8 @@
 
 <svelte:head><title>{t.title} | {$brandName} BO</title></svelte:head>
 
-<div class="page">
-  <header class="page-heading">
+<div class="page bo-stack bo-u-gap-5">
+  <header class="page-heading bo-cluster bo-u-between bo-u-gap-4">
     <div><h1>{t.title}</h1><p class="hint">{t.intro}</p></div>
     <Button type="button" variant="secondary" onclick={() => goto(resolve('/languages'))}>{languageCopy(locale).title}</Button>
   </header>
@@ -421,9 +421,9 @@
   <AdminLanguageBar value={language} {languages} onChange={chooseLanguage}
     disabled={busy || !!savingRow || !!editingKey || editorOpen} />
 
-  <section class="panel transfer-block">
+  <section class="panel transfer-block bo-panel">
     <h2>{t.importExport}</h2>
-    <div class="actions">
+    <div class="actions bo-cluster bo-u-gap-3">
       <label>{t.scope}
         <div class="transfer-scope">
           <Dropdown value={exportScope} options={[
@@ -449,7 +449,7 @@
         <p class="hint">{t.csvImportHint}</p>
         <label>{t.csvFile}<input type="file" accept=".csv,text/csv" onchange={(event) => { void selectCsv(event); }} /></label>
         {#if csvName}<p>{csvName}</p>{/if}
-        <div class="actions">
+        <div class="actions bo-cluster bo-u-gap-3">
           <Button type="button" variant="secondary" onclick={() => importCsv('preview')} disabled={busy || !csvContent}>{t.csvPreview}</Button>
           <Button type="button" variant="success" onclick={() => importCsv('apply')} disabled={busy || !csvPreview || csvPreview.applied}>{t.csvApply}</Button>
         </div>
@@ -466,15 +466,15 @@
   </section>
 
   {#if !selectedModule}
-    <section class="panel">
+    <section class="panel bo-panel">
       <h2>{t.chooseModule}</h2>
       {#if progress}
         <p class="hint">{progress.translated} / {progress.total} {t.translatedCount}
           {#if progress.percent !== null} ({progress.percent}%){/if}
         </p>
-        <div class="module-grid">
+        <div class="module-grid bo-grid bo-u-gap-3">
           {#each progress.modules as item (item.module)}
-            <button type="button" class="module-card" onclick={() => { void openModule(item); }}>
+            <button type="button" class="module-card bo-panel bo-panel-muted bo-stack bo-u-p-4 bo-u-gap-3" onclick={() => { void openModule(item); }}>
               <strong>{item.module === 'system' ? t.system : item.module}</strong>
               <span>{item.translated} / {item.total} {t.translatedCount} · {item.missing} {t.missing}</span>
               <progress value={item.translated} max={Math.max(1, item.total)}></progress>
@@ -487,14 +487,14 @@
       {/if}
     </section>
   {:else}
-    <section class="panel">
-      <div class="module-heading">
+    <section class="panel bo-panel">
+      <div class="module-heading bo-cluster bo-u-between bo-u-gap-4">
         <div>
           <Button type="button" variant="secondary" onclick={() => { selectedModule = ''; entries = []; editingKey = ''; }} disabled={!!editingKey || !!savingRow || busy}>{t.backModules}</Button>
           <h2>{selectedModule === 'system' ? t.system : selectedModule}</h2>
           <p class="hint">{entries.length} {t.entries} · {missing} {t.missing}</p>
         </div>
-        <div class="actions">
+        <div class="actions bo-cluster bo-u-gap-3">
           {#if activeScopes.length > 1}
             <label>{t.scope}
               <div class="module-scope">
@@ -516,9 +516,9 @@
           <Button type="button" onclick={newKey} disabled={busy || !!savingRow || !!editingKey}>{t.createKey}</Button>
         </div>
       </div>
-      <div class="entry-filters">
+      <div class="entry-filters bo-cluster bo-u-gap-4">
         <label>{t.searchTranslations}<input type="search" bind:value={search} oninput={() => { page = 1; }} placeholder={t.searchTranslations} disabled={!!editingKey} /></label>
-        <label class="checkbox-filter"><input type="checkbox" bind:checked={missingOnly} onchange={() => { page = 1; }} disabled={!!editingKey} /> {t.missingOnly}</label>
+        <label class="checkbox-filter bo-cluster bo-u-gap-2"><input type="checkbox" bind:checked={missingOnly} onchange={() => { page = 1; }} disabled={!!editingKey} /> {t.missingOnly}</label>
       </div>
       {#if entries.length === 0}
         <p class="hint">{t.empty}</p>
@@ -585,14 +585,14 @@
   {/if}
 
   <Modal open={editorOpen} title={t.createKey} onClose={() => { editorOpen = false; }}>
-    <form class="modal-form" onsubmit={(event) => { event.preventDefault(); void saveEditor(); }}>
+    <form class="modal-form bo-stack bo-u-gap-4" onsubmit={(event) => { event.preventDefault(); void saveEditor(); }}>
       <div class="modal-columns">
         <label>{t.scope}<input value={scope.toUpperCase()} readonly /></label>
         <label>{t.key}<input bind:value={key} required maxlength="190" placeholder="create.success" /></label>
       </div>
       <label>{t.description}<textarea bind:value={description} rows="3" maxlength="4096"></textarea></label>
       <label>{t.value} ({language.toUpperCase()})<textarea bind:value={value} rows="4" maxlength="8192"></textarea></label>
-      <div class="actions modal-actions">
+      <div class="actions modal-actions bo-cluster bo-u-gap-3">
         <Button type="button" variant="secondary" onclick={() => { editorOpen = false; }} disabled={busy}>{t.cancel}</Button>
         <Button type="submit" variant="success" loading={busy} disabled={busy || !key.trim()}>{t.createKey}</Button>
       </div>
@@ -601,76 +601,64 @@
 </div>
 
 <style>
-  .page { width: 100%; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; }
+  .page { width: 100%; max-width: 1400px; margin: 0 auto; }
   .transfer-scope { width: 145px; }
   .module-scope { width: 140px; }
 
-  .page-heading, .module-heading {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  .page-heading h1 { margin: 0 0 var(--bo-space-1-5); font-size: clamp(1.5rem, 3vw, 2rem); }
+  h2 { margin: 0 0 var(--bo-space-3); font-size: 1.2rem; }
+  .module-heading h2 { margin: var(--bo-space-3) 0 var(--bo-space-1); }
+  .hint { color: var(--bo-muted); margin: var(--bo-space-1-5) 0 var(--bo-space-3); }
+  label { display: grid; gap: var(--bo-space-1-5); font-size: var(--bo-font-size-account); font-weight: var(--bo-font-weight-action); }
+  select, input:not([type='checkbox']), textarea {
+    width: 100%; min-width: 0; padding: var(--bo-space-2-5) var(--bo-space-3);
+    border: 1px solid var(--bo-border); border-radius: var(--bo-radius-control);
+    background: var(--bo-input); color: var(--bo-text); font: inherit;
   }
-  .page-heading h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2rem); }
-  h2 { margin: 0 0 12px; font-size: 1.2rem; }
-  .module-heading h2 { margin: 12px 0 4px; }
-  .hint { color: var(--bo-muted, #667085); margin: 6px 0 12px; }
-  .panel {
-    min-width: 0; padding: 22px; border: 1px solid var(--bo-border, #d4e0e6);
-    border-radius: 14px; background: var(--bo-surface, #fff); color: var(--bo-text, #182b36);
-  }
-  label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 650; }
-  select, input, textarea {
-    width: 100%; min-width: 0; padding: 10px 12px;
-    border: 1px solid var(--bo-border, #d4e0e6); border-radius: 8px;
-    background: var(--bo-input, #fff); color: var(--bo-text, #182b36); font: inherit;
-  }
+  select, input:not([type='checkbox']) { min-height: var(--bo-control-height); }
   input[readonly] { opacity: 0.8; cursor: not-allowed; }
   input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline: 2px solid var(--bo-focus, #148fa4); outline-offset: 2px;
+    outline: var(--bo-focus-width) solid var(--bo-focus); outline-offset: var(--bo-focus-offset);
   }
-  .actions { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
-  .transfer-block .actions { margin-bottom: 10px; }
+  .actions { align-items: flex-end; }
+  .transfer-block .actions { margin-bottom: var(--bo-space-2-5); }
   .transfer-block .actions label { width: 140px; }
-  .csv-import { border-top: 1px solid var(--bo-border, #d4e0e6); margin-top: 16px; padding-top: 14px; }
-  .csv-import summary { cursor: pointer; color: var(--bo-primary, #087d92); font-weight: 700; }
-  .csv-import label { margin: 12px 0; max-width: 450px; }
+  .csv-import { border-top: 1px solid var(--bo-border); margin-top: var(--bo-space-4); padding-top: var(--bo-space-3-5); }
+  .csv-import summary { cursor: pointer; color: var(--bo-primary); font-weight: var(--bo-font-weight-bold); }
+  .csv-import label { margin: var(--bo-space-3) 0; max-width: 450px; }
   .csv-import .actions label { width: auto; }
-  .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .module-card {
-    display: grid; gap: 10px; text-align: left; padding: 16px; cursor: pointer;
-    border: 1px solid var(--bo-border, #d4e0e6); border-radius: 12px;
-    background: var(--bo-surface-muted, #f8fafb); color: var(--bo-text, #182b36);
-  }
-  .module-card:hover, .module-card:focus-visible { border-color: var(--bo-primary, #087d92); }
-  .module-card span { color: var(--bo-muted, #667085); font-size: 0.85rem; }
-  .module-card strong { font-size: 1rem; }
-  .module-card .percent { font-weight: 750; color: var(--bo-primary, #087d92); }
-  .module-card progress { width: 100%; height: 8px; accent-color: var(--bo-primary, #087d92); }
-  .entry-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+  .module-grid { --bo-grid-min: 230px; }
+  .module-card { text-align: left; cursor: pointer; font: inherit; }
+  .module-card:hover, .module-card:focus-visible { border-color: var(--bo-primary); }
+  .module-card span { color: var(--bo-muted); font-size: var(--bo-font-size-compact); }
+  .module-card strong { font-size: var(--bo-font-size-base); }
+  .module-card .percent { font-weight: var(--bo-font-weight-strong); color: var(--bo-primary); }
+  .module-card progress { width: 100%; height: 8px; accent-color: var(--bo-primary); }
+  .entry-filters { align-items: flex-end; margin: var(--bo-space-5) 0; }
   .entry-filters label:first-child { width: min(100%, 400px); }
-  .checkbox-filter { display: flex; align-items: center; gap: 8px; }
   .checkbox-filter input { width: auto; }
   .table-wrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; }
-  th { background: var(--bo-surface-muted, #f8fafb); color: var(--bo-muted, #667085); font-size: 0.85rem; }
-  th, td { padding: 12px 10px; border-bottom: 1px solid var(--bo-border, #d4e0e6); text-align: left; vertical-align: middle; }
+  th { background: var(--bo-surface-muted); color: var(--bo-muted); font-size: var(--bo-font-size-compact); }
+  th, td { padding: var(--bo-space-3) var(--bo-space-2-5); border-bottom: 1px solid var(--bo-border); text-align: left; vertical-align: middle; }
   .key-cell { width: 23%; max-width: 260px; overflow-wrap: anywhere; }
-  .key-cell code { font-size: 0.8rem; }
-  .explanation-cell { width: 22%; color: var(--bo-muted, #667085); overflow-wrap: anywhere; }
+  .key-cell code { font-size: var(--bo-font-size-group); }
+  .explanation-cell { width: 22%; color: var(--bo-muted); overflow-wrap: anywhere; }
   .value-cell { width: 36%; min-width: 240px; }
   .value-cell textarea { resize: vertical; }
-  .value-cell small { display: block; color: var(--bo-muted, #667085); margin-top: 5px; }
+  .value-cell small { display: block; color: var(--bo-muted); margin-top: var(--bo-space-1-25); }
   .status {
-    display: inline-block; padding: 3px 9px; border-radius: 99px;
-    background: var(--bo-success-bg, #e5f5ed); color: var(--bo-success-text, #146647);
-    font-weight: 700; font-size: 0.75rem;
+    display: inline-block; padding: var(--bo-space-0-75) var(--bo-space-2-25); border-radius: var(--bo-radius-full);
+    background: var(--bo-success-bg); color: var(--bo-success-text);
+    font-weight: var(--bo-font-weight-bold); font-size: var(--bo-font-size-xs);
   }
-  .status.missing { background: var(--bo-error-bg, #fcecef); color: var(--bo-error-text, #922d39); }
+  .status.missing { background: var(--bo-error-bg); color: var(--bo-error-text); }
   .row-actions { white-space: nowrap; }
-  .row-actions :global(.bo-button) { margin: 3px 4px 3px 0; }
-  .modal-form { display: grid; gap: 16px; }
-  .modal-columns { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
-  .modal-actions { justify-content: flex-end; border-top: 1px solid var(--bo-border, #d4e0e6); padding-top: 16px; }
+  .row-actions :global(.bo-button) { margin: var(--bo-space-0-75) var(--bo-space-1) var(--bo-space-0-75) 0; }
+  .modal-columns { display: grid; grid-template-columns: 1fr 2fr; gap: var(--bo-space-3); }
+  .modal-actions { justify-content: flex-end; border-top: 1px solid var(--bo-border); padding-top: var(--bo-space-4); }
   @media (max-width: 780px) {
-    .panel { padding: 14px; }
+    .panel { padding: var(--bo-space-4); }
     .module-heading { align-items: flex-start; }
     .modal-columns { grid-template-columns: 1fr; }
     .row-actions { white-space: normal; }

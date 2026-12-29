@@ -109,17 +109,17 @@
 </script>
 
 <svelte:head><title>{t.title} | {$brandName} BO</title></svelte:head>
-<div class="languages-page">
-  <header class="page-heading">
+<div class="languages-page bo-stack bo-u-gap-5">
+  <header class="page-heading bo-cluster bo-u-between bo-u-gap-4">
     <div><h1>{t.title}</h1><p>{t.intro}</p></div>
-    <div class="header-actions">
+    <div class="header-actions bo-cluster bo-u-gap-3">
       <Button type="button" onclick={() => goto(resolve('/languages/translations'))}>{t.translations}</Button>
       <Button type="button" variant="secondary" onclick={load} disabled={loading}>{t.refresh}</Button>
     </div>
   </header>
   {#if error}<Alert kind="error">{error}</Alert>{/if}
   {#if notice}<Alert kind="success">{notice}</Alert>{/if}
-  <section class="panel">
+  <section class="panel bo-panel">
     <DataTable rows={visible} {columns} {actions} {loading} emptyMessage={t.none}
       filters={[{ key: 'search', label: t.search, type: 'search', placeholder: t.searchHint }]}
       filterValues={{ search }}
@@ -136,10 +136,7 @@
 </div>
 
 <style>
-  .languages-page { max-width: 1200px; margin: auto; display: grid; gap: 20px; }
-  .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .languages-page { max-width: 1200px; margin: auto; }
   .page-heading h1 { margin: 0; }
-  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .page-heading p { color: var(--bo-muted); }
-  .panel { padding: 24px; background: var(--bo-surface); color: var(--bo-text); border: 1px solid var(--bo-border); border-radius: 14px; min-width: 0; }
 </style>
