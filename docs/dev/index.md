@@ -324,3 +324,9 @@ EN — Development integration after Settings #11. Composer now tracks the Setti
 FR : Les deux écrans BO partagent les panneaux, espacements et classes de composition natifs. La grille de modules utilise `bo-grid` avec une largeur cible spécifique ; les tableaux d'édition inline restent sous responsabilité de Languages, avec les jetons de surface, de statut et de focus du BO. Aucun changement de dictionnaire ni du workflow de traduction. Utiliser le BO natif mis à jour avant la synchronisation du module (`symsvel update bo`, puis `symsvel update`). CI d'assemblage et CT visuels clair/sombre et responsive requis.
 
 EN: Both BO screens share native panels, spacing and composition classes. The module grid uses `bo-grid` with a specific target width; inline editing tables remain owned by Languages and use BO surface, status and focus tokens. No dictionary or translation workflow changes. Update the native BO before synchronizing the module (`symsvel update bo`, then `symsvel update`). Assembly CI and light/dark responsive visual crash tests are required.
+
+## Design System BO — formulaires / forms (29/12/2026)
+
+FR : L’édition des traductions utilise `bo-form`, `bo-label` et `bo-control` ; le fichier CSV, la case de filtrage et les dimensions du tableau restent spécifiques. Les styles génériques sont fournis par le BO `dev`. Aucun changement des API, de la logique métier ni des dictionnaires FR/EN.
+
+EN: Translation editing uses `bo-form`, `bo-label` and `bo-control`; the CSV file control, filter checkbox and table dimensions remain specific. The generic styles are supplied by the BO `dev` host. APIs, business logic and FR/EN dictionaries are unchanged.
