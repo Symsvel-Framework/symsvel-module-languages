@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import dictionariesFr from '../../translations/languages/fr';
 import dictionariesEn from '../../translations/languages/en';
 import { describe, expect, it } from 'vitest';
@@ -92,4 +93,18 @@ describe('module dictionary contract', () => {
     expect(languageCopy('fr').committedWriteIncomplete).toContain('enregistré');
     expect(languageCopy('es').committedWriteIncomplete).toBe(dictionariesEn.committedWriteIncomplete);
   });
+});
+
+describe('Languages BO design-system contract', () => {
+  for (const route of ['routes/languages/+page.svelte', 'routes/languages/translations/+page.svelte']) {
+    it('uses the public BO layout in ' + route, () => {
+      const source = readFileSync(new URL('./' + route, import.meta.url), 'utf8');
+      expect(source).toContain('bo-panel');
+      expect(source).toContain('bo-stack');
+      expect(source).toContain('bo-cluster');
+      const style = source.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+      expect(style).toBeDefined();
+      expect(style).not.toMatch(/#[\da-f]{3,8}\b/i);
+    });
+  }
 });

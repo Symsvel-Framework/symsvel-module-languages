@@ -318,3 +318,9 @@ EN: if a synchronous participant reports CommittedWriteIncomplete after a confir
 
 FR — Intégration de développement après Settings #11. Composer suit désormais la branche dev de Settings (dev-dev). Pour une version stable, utiliser la contrainte de version publiée correspondante.
 EN — Development integration after Settings #11. Composer now tracks the Settings dev branch (dev-dev). For a stable build use the corresponding published version constraint.
+
+## Design System BO (2026-12-29)
+
+FR : Les deux écrans BO partagent les panneaux, espacements et classes de composition natifs. La grille de modules utilise `bo-grid` avec une largeur cible spécifique ; les tableaux d'édition inline restent sous responsabilité de Languages, avec les jetons de surface, de statut et de focus du BO. Aucun changement de dictionnaire ni du workflow de traduction. Utiliser le BO natif mis à jour avant la synchronisation du module (`symsvel update bo`, puis `symsvel update`). CI d'assemblage et CT visuels clair/sombre et responsive requis.
+
+EN: Both BO screens share native panels, spacing and composition classes. The module grid uses `bo-grid` with a specific target width; inline editing tables remain owned by Languages and use BO surface, status and focus tokens. No dictionary or translation workflow changes. Update the native BO before synchronizing the module (`symsvel update bo`, then `symsvel update`). Assembly CI and light/dark responsive visual crash tests are required.
