@@ -424,7 +424,7 @@
   <section class="panel transfer-block bo-panel">
     <h2>{t.importExport}</h2>
     <div class="actions bo-cluster bo-u-gap-3">
-      <label>{t.scope}
+      <label class="bo-label">{t.scope}
         <div class="transfer-scope">
           <Dropdown value={exportScope} options={[
             { value: 'bo', label: 'BO' },
@@ -447,7 +447,7 @@
       <details class="csv-import">
         <summary>{t.csvImport}</summary>
         <p class="hint">{t.csvImportHint}</p>
-        <label>{t.csvFile}<input type="file" accept=".csv,text/csv" onchange={(event) => { void selectCsv(event); }} /></label>
+        <label class="bo-label">{t.csvFile}<input type="file" accept=".csv,text/csv" onchange={(event) => { void selectCsv(event); }} /></label>
         {#if csvName}<p>{csvName}</p>{/if}
         <div class="actions bo-cluster bo-u-gap-3">
           <Button type="button" variant="secondary" onclick={() => importCsv('preview')} disabled={busy || !csvContent}>{t.csvPreview}</Button>
@@ -496,7 +496,7 @@
         </div>
         <div class="actions bo-cluster bo-u-gap-3">
           {#if activeScopes.length > 1}
-            <label>{t.scope}
+            <label class="bo-label">{t.scope}
               <div class="module-scope">
                 <Dropdown value={scope} options={activeScopes.map((item) => ({
                   value: item, label: item.toUpperCase()
@@ -517,7 +517,7 @@
         </div>
       </div>
       <div class="entry-filters bo-cluster bo-u-gap-4">
-        <label>{t.searchTranslations}<input type="search" bind:value={search} oninput={() => { page = 1; }} placeholder={t.searchTranslations} disabled={!!editingKey} /></label>
+        <label class="bo-label">{t.searchTranslations}<input class="bo-control" type="search" bind:value={search} oninput={() => { page = 1; }} placeholder={t.searchTranslations} disabled={!!editingKey} /></label>
         <label class="checkbox-filter bo-cluster bo-u-gap-2"><input type="checkbox" bind:checked={missingOnly} onchange={() => { page = 1; }} disabled={!!editingKey} /> {t.missingOnly}</label>
       </div>
       {#if entries.length === 0}
@@ -532,7 +532,7 @@
                   <td class="key-cell"><code>{entry.translation_key}</code></td>
                   <td class="explanation-cell">
                     {#if editingKey === entry.translation_key}
-                      <input type="text" bind:value={editDescription} maxlength="4096"
+                      <input class="bo-control" type="text" bind:value={editDescription} maxlength="4096"
                         aria-label={t.description + ': ' + entry.translation_key}
                         disabled={savingRow === entry.translation_key} />
                     {:else}
@@ -541,7 +541,7 @@
                   </td>
                   <td class="value-cell">
                     {#if editingKey === entry.translation_key}
-                      <textarea rows="2" bind:value={editValue} maxlength="8192"
+                      <textarea class="bo-control" rows="2" bind:value={editValue} maxlength="8192"
                         aria-label={t.value + ': ' + entry.translation_key}
                         disabled={savingRow === entry.translation_key}></textarea>
                     {:else}
@@ -585,13 +585,13 @@
   {/if}
 
   <Modal open={editorOpen} title={t.createKey} onClose={() => { editorOpen = false; }}>
-    <form class="modal-form bo-stack bo-u-gap-4" onsubmit={(event) => { event.preventDefault(); void saveEditor(); }}>
+    <form class="modal-form bo-form bo-u-gap-4" onsubmit={(event) => { event.preventDefault(); void saveEditor(); }}>
       <div class="modal-columns">
-        <label>{t.scope}<input value={scope.toUpperCase()} readonly /></label>
-        <label>{t.key}<input bind:value={key} required maxlength="190" placeholder="create.success" /></label>
+        <label class="bo-label">{t.scope}<input class="bo-control" value={scope.toUpperCase()} readonly /></label>
+        <label class="bo-label">{t.key}<input class="bo-control" bind:value={key} required maxlength="190" placeholder="create.success" /></label>
       </div>
-      <label>{t.description}<textarea bind:value={description} rows="3" maxlength="4096"></textarea></label>
-      <label>{t.value} ({language.toUpperCase()})<textarea bind:value={value} rows="4" maxlength="8192"></textarea></label>
+      <label class="bo-label">{t.description}<textarea class="bo-control" bind:value={description} rows="3" maxlength="4096"></textarea></label>
+      <label class="bo-label">{t.value} ({language.toUpperCase()})<textarea class="bo-control" bind:value={value} rows="4" maxlength="8192"></textarea></label>
       <div class="actions modal-actions bo-cluster bo-u-gap-3">
         <Button type="button" variant="secondary" onclick={() => { editorOpen = false; }} disabled={busy}>{t.cancel}</Button>
         <Button type="submit" variant="success" loading={busy} disabled={busy || !key.trim()}>{t.createKey}</Button>
@@ -609,17 +609,14 @@
   h2 { margin: 0 0 var(--bo-space-3); font-size: 1.2rem; }
   .module-heading h2 { margin: var(--bo-space-3) 0 var(--bo-space-1); }
   .hint { color: var(--bo-muted); margin: var(--bo-space-1-5) 0 var(--bo-space-3); }
-  label { display: grid; gap: var(--bo-space-1-5); font-size: var(--bo-font-size-account); font-weight: var(--bo-font-weight-action); }
-  select, input:not([type='checkbox']), textarea {
+  label { display: grid; gap: var(--bo-space-1-5); }
+  .checkbox-filter { font-size: var(--bo-font-size-account); font-weight: var(--bo-font-weight-action); }
+  input[type='file'] {
     width: 100%; min-width: 0; padding: var(--bo-space-2-5) var(--bo-space-3);
     border: 1px solid var(--bo-border); border-radius: var(--bo-radius-control);
-    background: var(--bo-input); color: var(--bo-text); font: inherit;
+    background: var(--bo-input); color: var(--bo-text); font: inherit; min-height: var(--bo-control-height);
   }
-  select, input:not([type='checkbox']) { min-height: var(--bo-control-height); }
   input[readonly] { opacity: 0.8; cursor: not-allowed; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline: var(--bo-focus-width) solid var(--bo-focus); outline-offset: var(--bo-focus-offset);
-  }
   .actions { align-items: flex-end; }
   .transfer-block .actions { margin-bottom: var(--bo-space-2-5); }
   .transfer-block .actions label { width: 140px; }
