@@ -109,9 +109,9 @@
 </script>
 
 <svelte:head><title>{t.title} | {$brandName} BO</title></svelte:head>
-<div class="languages-page bo-stack bo-u-gap-5">
+<div class="languages-page bo-page bo-stack bo-u-gap-5">
   <header class="page-heading bo-cluster bo-u-between bo-u-gap-4">
-    <div><h1>{t.title}</h1><p>{t.intro}</p></div>
+    <div class="bo-page-heading"><h1 class="bo-page-title">{t.title}</h1><p class="bo-page-description">{t.intro}</p></div>
     <div class="header-actions bo-cluster bo-u-gap-3">
       <Button type="button" onclick={() => goto(resolve('/languages/translations'))}>{t.translations}</Button>
       <Button type="button" variant="secondary" onclick={load} disabled={loading}>{t.refresh}</Button>
@@ -135,8 +135,3 @@
   </section>
 </div>
 
-<style>
-  .languages-page { max-width: 1200px; margin: auto; }
-  .page-heading h1 { margin: 0; }
-  .page-heading p { color: var(--bo-muted); }
-</style>

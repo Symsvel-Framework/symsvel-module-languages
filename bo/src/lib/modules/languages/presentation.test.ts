@@ -102,8 +102,7 @@ describe('Languages BO design-system contract', () => {
       expect(source).toContain('bo-panel');
       expect(source).toContain('bo-stack');
       expect(source).toContain('bo-cluster');
-      const style = source.match(/<style>([\s\S]*?)<\/style>/)?.[1];
-      expect(style).toBeDefined();
+      const style = source.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
       expect(style).not.toMatch(/#[\da-f]{3,8}\b/i);
     });
   }
